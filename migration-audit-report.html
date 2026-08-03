@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neugini Naturals · WordPress to Shopify Migration Audit</title>
+<style>
+  /* ============================================================
+     Palette taken from the client's own theme stylesheet:
+     forest #0A472E · lime #A8B324 · bronze #A97B3A
+     parchment #FAF9F4 · ivory #F3F1E5
+     ============================================================ */
+  :root{
+    --forest:#0A472E;
+    --forest-deep:#063321;
+    --forest-mid:#186145;
+    --lime:#A8B324;
+    --lime-deep:#80891B;
+    --lime-bright:#9CC21D;
+    --bronze:#A97B3A;
+    --bronze-deep:#8A6129;
+    --bronze-pale:#E8DCC6;
+
+    --ground:#FAF9F4;
+    --ground-alt:#F3F1E5;
+    --panel:#FFFFFF;
+
+    --ink:#14180F;
+    --ink-mid:#3A4234;
+    --ink-soft:#5E6655;
+    --ink-faint:#8C9280;
+    --rule:#DCD8C6;
+    --rule-soft:#EAE7D9;
+
+    --oxblood:#8E2226;
+    --oxblood-pale:#F6E7E4;
+    --copper:#B0671A;
+    --copper-pale:#F9EEDD;
+    --olive:#7E6B15;
+    --olive-pale:#F4F0D8;
+
+    --display:Constantia,"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    --mono:Consolas,"Cascadia Mono","SF Mono","Roboto Mono","Courier New",monospace;
+    --measure:74ch;
+    --shell:1200px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0D1310; --ground-alt:#131A15; --panel:#171F19;
+      --ink:#EFEDE1; --ink-mid:#CBC9BA; --ink-soft:#9DA290; --ink-faint:#767C6B;
+      --rule:#2A3328; --rule-soft:#212A20;
+      --forest:#7FC79F; --forest-deep:#0A1B13; --forest-mid:#59A87C;
+      --bronze:#D0A66A; --bronze-deep:#B78C4E; --bronze-pale:#2E271A;
+      --lime:#C3D14A; --lime-deep:#A8B324; --lime-bright:#D2E060;
+      --oxblood:#E5888B; --oxblood-pale:#2C1A1B;
+      --copper:#E0A45F; --copper-pale:#2B2116;
+      --olive:#D5C463; --olive-pale:#272317;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D1310; --ground-alt:#131A15; --panel:#171F19;
+    --ink:#EFEDE1; --ink-mid:#CBC9BA; --ink-soft:#9DA290; --ink-faint:#767C6B;
+    --rule:#2A3328; --rule-soft:#212A20;
+    --forest:#7FC79F; --forest-deep:#0A1B13; --forest-mid:#59A87C;
+    --bronze:#D0A66A; --bronze-deep:#B78C4E; --bronze-pale:#2E271A;
+    --lime:#C3D14A; --lime-deep:#A8B324; --lime-bright:#D2E060;
+    --oxblood:#E5888B; --oxblood-pale:#2C1A1B;
+    --copper:#E0A45F; --copper-pale:#2B2116;
+    --olive:#D5C463; --olive-pale:#272317;
+  }
+  :root[data-theme="light"]{
+    --ground:#FAF9F4; --ground-alt:#F3F1E5; --panel:#FFFFFF;
+    --ink:#14180F; --ink-mid:#3A4234; --ink-soft:#5E6655; --ink-faint:#8C9280;
+    --rule:#DCD8C6; --rule-soft:#EAE7D9;
+    --forest:#0A472E; --forest-deep:#063321; --forest-mid:#186145;
+    --bronze:#A97B3A; --bronze-deep:#8A6129; --bronze-pale:#E8DCC6;
+    --lime:#A8B324; --lime-deep:#80891B; --lime-bright:#9CC21D;
+    --oxblood:#8E2226; --oxblood-pale:#F6E7E4;
+    --copper:#B0671A; --copper-pale:#F9EEDD;
+    --olive:#7E6B15; --olive-pale:#F4F0D8;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:var(--body); font-size:16px; line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{max-width:var(--shell); margin:0 auto; padding:0 34px;}
+  .prose{max-width:var(--measure);}
+  p{margin:0 0 1.1em;}
+  a{color:var(--forest-mid);}
+  strong{font-weight:600;}
+  code,.mono{font-family:var(--mono); font-size:.875em;}
+  code{
+    background:var(--bronze-pale); color:var(--ink);
+    padding:.1em .38em; border-radius:2px;
+  }
+
+  /* ---------- masthead: full bleed forest panel ---------- */
+  .cover{background:var(--forest-deep); color:#F3F1E5; padding:78px 0 0;}
+  :root[data-theme="dark"] .cover, .cover{background:var(--forest-deep);}
+  .cover .shell{padding-bottom:0;}
+  .crest{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--lime);
+  }
+  .crest .lozenge{color:var(--bronze); font-size:13px; line-height:1;}
+  .cover h1{
+    font-family:var(--display); font-weight:400;
+    font-size:clamp(2.6rem,5.8vw,4.4rem); line-height:1.03;
+    letter-spacing:-.02em; margin:.34em 0 .3em; max-width:23ch;
+    color:#FDFCF7; text-wrap:balance;
+  }
+  .cover h1 em{font-style:italic; color:var(--lime-bright);}
+  .cover .standfirst{
+    font-size:1.14rem; line-height:1.6; color:#CFD6C6;
+    max-width:60ch; margin:0 0 40px;
+  }
+  .rule-pair{border-top:1px solid var(--bronze); padding-top:3px;}
+  .rule-pair-in{border-top:3px solid var(--bronze);}
+  .cover-meta{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:22px 34px; padding:22px 0 74px;
+  }
+  .cover-meta div{font-family:var(--mono); font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--bronze);}
+  .cover-meta b{
+    display:block; font-family:var(--body); font-size:14.5px; font-weight:600;
+    letter-spacing:0; text-transform:none; color:#F3F1E5; margin-top:5px;
+  }
+
+  /* ---------- figures band ---------- */
+  .band{background:var(--ground-alt); border-bottom:1px solid var(--rule);}
+  .figures{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+    padding:0;
+  }
+  .fig{padding:26px 22px 24px; border-right:1px solid var(--rule);}
+  .fig:last-child{border-right:0;}
+  .fig .n{
+    font-family:var(--display); font-size:2.6rem; line-height:1;
+    letter-spacing:-.025em; color:var(--forest);
+    font-variant-numeric:tabular-nums; display:block;
+  }
+  .fig .l{
+    font-family:var(--mono); font-size:9.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ink-soft); margin-top:10px; display:block;
+  }
+  .fig.alarm .n{color:var(--oxblood);}
+  .fig.gain .n{color:var(--lime-deep);}
+
+  .lede{padding:44px 0 8px;}
+  .lede p{font-size:1.09rem; color:var(--ink-mid); max-width:70ch;}
+  .lede .kicker{
+    font-family:var(--mono); font-size:10px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--bronze-deep); margin-bottom:12px;
+  }
+
+  /* ---------- sections: no rule, bronze numeral plate ---------- */
+  section{padding-top:66px;}
+  .sec-head{display:grid; grid-template-columns:auto 1fr; gap:0 24px; align-items:start; margin-bottom:32px;}
+  .sec-num{
+    font-family:var(--display); font-size:2.5rem; line-height:.92;
+    color:var(--bronze); font-variant-numeric:tabular-nums;
+    letter-spacing:-.03em; padding-top:4px; min-width:2.4ch;
+  }
+  .sec-head h2{
+    font-family:var(--display); font-weight:400;
+    font-size:clamp(1.7rem,3.1vw,2.35rem); line-height:1.12;
+    letter-spacing:-.014em; margin:0; color:var(--forest); text-wrap:balance;
+  }
+  :root[data-theme="dark"] .sec-head h2{color:var(--forest);}
+  .sec-head .dek{margin:.62em 0 0; color:var(--ink-mid); max-width:64ch; font-size:1.01rem;}
+  h3{
+    font-family:var(--display); font-weight:400; font-size:1.36rem;
+    letter-spacing:-.008em; margin:46px 0 14px; color:var(--forest);
+    text-wrap:balance;
+  }
+  h3 .mark{color:var(--bronze); font-size:.7em; vertical-align:.12em; margin-right:.5em;}
+  h4{
+    font-family:var(--mono); font-weight:600; font-size:10.5px; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--bronze-deep); margin:34px 0 12px;
+  }
+
+  /* ---------- tables: forest header, bronze hairlines ---------- */
+  .tw{overflow-x:auto; margin:0 0 28px; border:1px solid var(--rule); background:var(--panel);}
+  table{border-collapse:collapse; width:100%; font-size:13.5px;}
+  caption{
+    text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--bronze); background:var(--forest-deep);
+    padding:14px 18px;
+  }
+  thead th{
+    text-align:left; font-family:var(--mono); font-weight:600; font-size:10px;
+    letter-spacing:.12em; text-transform:uppercase; color:#DDE3D4;
+    background:var(--forest); padding:11px 18px; white-space:nowrap;
+    vertical-align:bottom; border-bottom:2px solid var(--bronze);
+  }
+  td{padding:10px 18px; border-bottom:1px solid var(--rule-soft); vertical-align:top; color:var(--ink-mid);}
+  tbody tr:nth-child(even) td{background:var(--ground-alt);}
+  tbody tr:last-child td{border-bottom:0;}
+  td.m,th.m{font-family:var(--mono); font-size:12px; white-space:nowrap;}
+  td.num,th.num{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap;}
+  td strong{color:var(--ink);}
+  tr.grp td{
+    background:var(--bronze-pale); font-family:var(--mono); font-size:10px;
+    letter-spacing:.15em; text-transform:uppercase; color:var(--bronze-deep);
+    font-weight:600; padding:11px 18px; border-bottom:1px solid var(--bronze);
+  }
+  :root[data-theme="dark"] tr.grp td{color:var(--bronze);}
+
+  /* ---------- risk cards ---------- */
+  .risk{
+    background:var(--panel); border:1px solid var(--rule);
+    border-left:5px solid var(--ink-faint); padding:24px 28px; margin:0 0 15px;
+  }
+  .risk.c1{border-left-color:var(--oxblood);}
+  .risk.c2{border-left-color:var(--copper);}
+  .risk.c3{border-left-color:var(--olive);}
+  .risk-top{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:11px;}
+  .pill{
+    font-family:var(--mono); font-size:9px; letter-spacing:.15em; text-transform:uppercase;
+    font-weight:600; padding:4px 10px; border-radius:1px; white-space:nowrap;
+  }
+  .pill.c1{background:var(--oxblood-pale); color:var(--oxblood); border:1px solid var(--oxblood);}
+  .pill.c2{background:var(--copper-pale); color:var(--copper); border:1px solid var(--copper);}
+  .pill.c3{background:var(--olive-pale); color:var(--olive); border:1px solid var(--olive);}
+  .pill.ok{background:var(--bronze-pale); color:var(--forest); border:1px solid var(--lime-deep);}
+  .risk-id{font-family:var(--mono); font-size:10.5px; color:var(--bronze); letter-spacing:.12em;}
+  .risk h3{font-size:1.26rem; margin:0; flex:1 1 100%; color:var(--forest);}
+  .risk p{margin:0 0 .8em; color:var(--ink-mid); font-size:.965rem; max-width:70ch;}
+  .risk p:last-child{margin-bottom:0;}
+  .risk-why{
+    border-top:1px solid var(--rule); margin-top:16px; padding-top:13px;
+    font-size:.9rem; color:var(--ink-soft);
+  }
+  .risk-why b{
+    font-family:var(--mono); font-size:9.5px; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--lime-deep); display:block; margin-bottom:5px; font-weight:600;
+  }
+  :root[data-theme="dark"] .risk-why b{color:var(--lime);}
+
+  /* ---------- numbered sequence ---------- */
+  ol.steps{list-style:none; counter-reset:s; padding:0; margin:0;}
+  ol.steps>li{
+    counter-increment:s; position:relative; padding:0 0 22px 62px;
+    border-bottom:1px solid var(--rule-soft); margin-bottom:22px;
+  }
+  ol.steps>li:last-child{border-bottom:0; margin-bottom:0; padding-bottom:0;}
+  ol.steps>li::before{
+    content:counter(s,decimal-leading-zero); position:absolute; left:0; top:1px;
+    font-family:var(--mono); font-size:.95rem; color:var(--bronze);
+    letter-spacing:.06em; font-weight:600;
+    border-bottom:2px solid var(--bronze); padding-bottom:2px;
+  }
+  ol.steps b{display:block; font-size:1.04rem; margin-bottom:.32em; font-weight:600; color:var(--ink);}
+  ol.steps p{margin:0; color:var(--ink-mid); font-size:.95rem;}
+
+  /* ---------- notes ---------- */
+  .note{
+    background:var(--ground-alt); border:1px solid var(--rule);
+    border-left:4px solid var(--lime); padding:20px 24px; margin:0 0 26px; font-size:.96rem;
+  }
+  .note p{margin:0 0 .7em; color:var(--ink-mid);}
+  .note p:last-child{margin-bottom:0;}
+  .note b.lab{
+    font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--lime-deep); display:block; margin-bottom:7px; font-weight:600;
+  }
+  :root[data-theme="dark"] .note b.lab{color:var(--lime);}
+  .note.warn{border-left-color:var(--copper); background:var(--copper-pale);}
+  .note.warn b.lab{color:var(--copper);}
+  .note.stop{border-left-color:var(--oxblood); background:var(--oxblood-pale);}
+  .note.stop b.lab{color:var(--oxblood);}
+
+  /* ---------- stat tiles ---------- */
+  .statrow{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:1px; background:var(--rule); border:1px solid var(--rule); margin:0 0 22px;
+  }
+  .stat{background:var(--panel); padding:18px 20px;}
+  .stat .sn{
+    display:block; font-family:var(--display); font-size:2.15rem; line-height:1;
+    letter-spacing:-.025em; color:var(--forest); font-variant-numeric:tabular-nums;
+  }
+  .stat .sn i{font-style:normal; font-size:.44em; color:var(--bronze); margin-left:.22em; letter-spacing:.02em;}
+  .stat .sl{
+    display:block; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ink-soft); margin-top:9px;
+  }
+  .stat.alarm .sn{color:var(--oxblood);}
+  .stat.alarm .sn i{color:var(--oxblood);}
+
+  /* ---------- horizontal bar chart (single series, one hue) ---------- */
+  .chart{border:1px solid var(--rule); background:var(--panel); margin:0 0 18px;}
+  .chart-cap{
+    font-family:var(--mono); font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--bronze); background:var(--forest-deep); padding:13px 18px;
+  }
+  /* shared geometry so bars, budget rule and axis all align on one scale */
+  .plot{position:relative; padding:26px 18px 8px; --labelw:236px; --valw:38px; --gap:14px; --pad:18px;}
+  .row{
+    display:grid; grid-template-columns:var(--labelw) 1fr var(--valw);
+    gap:0 var(--gap); align-items:center; padding:2.5px 0; position:relative; z-index:1;
+  }
+  .row .rl{font-size:11.5px; color:var(--ink-mid); line-height:1.22;}
+  .row .rt{display:block; height:11px; background:var(--rule-soft);}
+  .row .rt i{
+    display:block; height:100%; background:var(--forest);
+    border-radius:0 4px 4px 0;
+  }
+  .row .rv{
+    font-family:var(--mono); font-size:11.5px; font-variant-numeric:tabular-nums;
+    text-align:right; color:var(--ink); font-weight:600;
+  }
+  .row:hover .rl,.row:hover .rv{color:var(--forest);}
+  .row:hover .rt i{background:var(--forest-mid);}
+  /* the track band: spans exactly the 1fr column, so % inside it is the data scale */
+  .band-x{
+    position:absolute; z-index:2; pointer-events:none;
+    left:calc(var(--pad) + var(--labelw) + var(--gap));
+    right:calc(var(--pad) + var(--valw) + var(--gap));
+    top:12px; bottom:30px;
+  }
+  .band-x .bline{position:absolute; top:0; bottom:0; border-left:2px dashed var(--bronze);}
+  .band-x .blab{
+    position:absolute; top:-14px; white-space:nowrap; transform:translateX(4px);
+    font-family:var(--mono); font-size:8.5px; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--bronze); font-weight:600;
+  }
+  .axis{
+    position:relative; height:16px; margin-top:7px;
+    margin-left:calc(var(--labelw) + var(--gap));
+    margin-right:calc(var(--valw) + var(--gap));
+    border-top:1px solid var(--rule);
+  }
+  .axis span{
+    position:absolute; top:4px; transform:translateX(-50%);
+    font-family:var(--mono); font-size:9px; color:var(--ink-faint);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .axis span:first-child{transform:none;}
+  .axis span:last-child{transform:translateX(-100%);}
+
+  /* ---------- file cards ---------- */
+  .files{display:grid; gap:1px; background:var(--rule); border:1px solid var(--rule); margin:0 0 28px;}
+  .file{background:var(--panel); padding:19px 24px; display:grid; grid-template-columns:1fr auto; gap:7px 20px; align-items:baseline;}
+  .file .fn{font-family:var(--mono); font-size:13px; color:var(--forest); font-weight:600; word-break:break-all;}
+  :root[data-theme="dark"] .file .fn{color:var(--forest);}
+  .file .fs{font-family:var(--mono); font-size:10.5px; color:var(--bronze); font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:.06em;}
+  .file .fd{grid-column:1/-1; font-size:.925rem; color:var(--ink-soft); margin:0;}
+
+  /* ---------- validation rows ---------- */
+  .checks{border:1px solid var(--rule); background:var(--panel); margin:0 0 28px;}
+  .check{
+    display:grid; grid-template-columns:1fr auto 78px; gap:18px; align-items:center;
+    padding:11px 22px; border-bottom:1px solid var(--rule-soft); font-size:.94rem;
+  }
+  .check:nth-child(even){background:var(--ground-alt);}
+  .check:last-child{border-bottom:0;}
+  .check .k{color:var(--ink-mid);}
+  .check .v{font-family:var(--mono); font-size:12.5px; font-variant-numeric:tabular-nums; color:var(--ink); text-align:right;}
+  .check .s{
+    font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--lime-deep); font-weight:600; text-align:right;
+  }
+  :root[data-theme="dark"] .check .s{color:var(--lime);}
+
+  /* ---------- closing ---------- */
+  .colophon{background:var(--forest-deep); color:#CFD6C6; margin-top:84px; padding:34px 0;}
+  .colophon .shell{display:flex; flex-wrap:wrap; gap:10px 46px; justify-content:space-between;
+    font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase;}
+  .colophon .lozenge{color:var(--bronze);}
+
+  @media (max-width:720px){
+    .shell{padding:0 20px;}
+    .cover{padding-top:46px;}
+    .sec-head{grid-template-columns:1fr; gap:8px;}
+    .sec-num{font-size:1.7rem; padding-top:0;}
+    .check{grid-template-columns:1fr auto; }
+    .check .s{grid-column:2;}
+    .fig{border-right:0; border-bottom:1px solid var(--rule);}
+    .plot{--labelw:104px; --gap:10px; --pad:12px; padding-left:12px; padding-right:12px;}
+    .row .rl{font-size:10px;}
+    .band-x .blab{font-size:7.5px;}
+  }
+
+  /* ============ print / PDF ============ */
+  @page{size:A4; margin:14mm 13mm;}
+  @media print{
+    :root{
+      --ground:#FFFFFF; --ground-alt:#F5F3EA; --panel:#FFFFFF;
+      --ink:#12160E; --ink-mid:#333A2D; --ink-soft:#59604F; --ink-faint:#8A907E;
+      --rule:#CFCAB4; --rule-soft:#E4E0D0;
+      --forest:#0A472E; --forest-deep:#063321; --forest-mid:#186145;
+      --bronze:#96692B; --bronze-deep:#7A5522; --bronze-pale:#EDE3CF;
+      --lime:#A8B324; --lime-deep:#6E7616; --lime-bright:#9CC21D;
+      --oxblood:#8A1F23; --oxblood-pale:#F7E9E6;
+      --copper:#9C5A15; --copper-pale:#FAF1E2;
+      --olive:#6D5C12; --olive-pale:#F5F2DC;
+    }
+    body{font-size:9.5pt; line-height:1.5;}
+    .shell{max-width:none; padding:0;}
+    .prose{max-width:none;}
+    .cover{padding:16pt 14pt 0; margin-bottom:0; break-after:avoid;}
+    .cover h1{font-size:27pt;}
+    .cover .standfirst{font-size:10.4pt; margin-bottom:20pt;}
+    .cover-meta{padding:14pt 0 22pt; gap:12pt 24pt;}
+    .cover-meta b{font-size:9.6pt;}
+    .band{padding:0 14pt;}
+    .fig{padding:11pt 12pt;}
+    .fig .n{font-size:19pt;}
+    .fig .l{font-size:6.4pt;}
+    .lede{padding:18pt 0 0;}
+    .lede p{font-size:10.2pt;}
+    section{padding-top:0; margin-top:15pt;}
+    section.pb{break-before:page;}
+    .sec-head{margin-bottom:13pt; break-after:avoid;}
+    .sec-num{font-size:20pt;}
+    .sec-head h2{font-size:16pt;}
+    h3,h4{break-after:avoid;}
+    h3{font-size:11.8pt; margin:17pt 0 7pt;}
+    .risk,.note,.file,.tw,.checks,ol.steps>li,.figures,.chart,.statrow{break-inside:avoid;}
+    .statrow{margin-bottom:10pt;}
+    .stat{padding:9pt 11pt;}
+    .stat .sn{font-size:15pt;}
+    .stat .sl{font-size:6.2pt; margin-top:5pt;}
+    .chart-cap{padding:7pt 9pt; font-size:6.8pt;}
+    .plot{padding:15pt 9pt 4pt; --labelw:172pt; --valw:26pt; --gap:8pt; --pad:9pt;}
+    .row{padding:1.1pt 0;}
+    .row .rl{font-size:7.4pt;}
+    .row .rt{height:7.5pt;}
+    .row .rv{font-size:7.4pt;}
+    .band-x{top:7pt; bottom:18pt;}
+    .band-x .blab{font-size:6pt;}
+    .axis{height:11pt; margin-top:5pt;}
+    .axis span{font-size:6.2pt; top:2.5pt;}
+    .risk{padding:12pt 14pt; margin-bottom:8pt;}
+    table{font-size:8pt;}
+    thead th{padding:6pt 9pt; font-size:6.8pt;}
+    td{padding:4.6pt 9pt;}
+    td.m,th.m{font-size:7.4pt;}
+    caption{padding:7pt 9pt; font-size:6.8pt;}
+    thead{display:table-header-group;}
+    tr{break-inside:avoid;}
+    .files{gap:0;}
+    .colophon{margin-top:22pt; padding:14pt;}
+    a{color:var(--forest); text-decoration:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="shell">
+    <div class="crest"><span class="lozenge">&#9670;</span> Platform Migration Audit <span class="lozenge">&#9670;</span> Confidential</div>
+    <h1>Moving Neugini Naturals from WooCommerce to <em>Shopify</em></h1>
+    <p class="standfirst">
+      A complete crawl of every indexable URL, product record and customer review on
+      neugininaturals.com.au, scoped to answer one question: what breaks on migration day,
+      and how much of it can be recovered in advance.
+    </p>
+    <div class="rule-pair"><div class="rule-pair-in"></div></div>
+    <div class="cover-meta">
+      <div>Domain<b>neugininaturals.com.au</b></div>
+      <div>Audit date<b>30 July 2026</b></div>
+      <div>Source platform<b>WooCommerce on WordPress</b></div>
+      <div>Target platform<b>Shopify</b></div>
+      <div>Method<b>Live crawl and Store API extraction</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="shell">
+    <div class="figures">
+      <div class="fig alarm"><span class="n">100%</span><span class="l">URLs that change</span></div>
+      <div class="fig alarm"><span class="n">5</span><span class="l">Money pages at risk</span></div>
+      <div class="fig"><span class="n">80</span><span class="l">Redirects mapped</span></div>
+      <div class="fig"><span class="n">229</span><span class="l">Reviews extracted</span></div>
+      <div class="fig"><span class="n">21</span><span class="l">Products</span></div>
+      <div class="fig"><span class="n">116</span><span class="l">Variants</span></div>
+      <div class="fig gain"><span class="n">3</span><span class="l">Faults repaired</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="lede prose">
+    <div class="kicker">&#9670; Headline finding</div>
+    <p>
+      The migration risk is higher than a 21 product catalogue suggests, because this store's
+      ranking power does not live in its product pages. It lives in five hand built Elementor
+      landing pages that Shopify cannot import. Offsetting that: three significant technical
+      faults on the current site (absent product structured data, unusable shipping weights and
+      duplicated variant SKUs) are repaired as a side effect of migrating properly. Handled well,
+      search visibility should improve rather than decline.
+    </p>
+  </div>
+
+  <!-- ============ 01 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <h2>The current stack, and what has to move</h2>
+        <p class="dek">Fourteen plugins were fingerprinted from the live page source. Every row below
+          is a dependency needing either a Shopify equivalent, a rebuild, or a deliberate decision
+          to drop it.</p>
+      </div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <caption>&#9670; Platform inventory, verified from live HTML, HTTP headers and sitemaps</caption>
+        <thead>
+          <tr><th>Layer</th><th>Currently running</th><th>Shopify outcome</th><th style="width:86px;">Effort</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Platform</strong></td><td>WooCommerce on WordPress, PHP 8.3</td><td>Shopify core</td><td>Migrate</td></tr>
+          <tr><td><strong>Hosting</strong></td><td>Hostinger, served via Mumbai edge node</td><td>Shopify global CDN</td><td>Gain</td></tr>
+          <tr><td><strong>Theme</strong></td><td>Freshio</td><td>New Shopify theme</td><td>Rebuild</td></tr>
+          <tr><td><strong>Page builder</strong></td><td class="m">elementor + elementor-pro</td><td>No equivalent, content must be re authored</td><td>Rebuild</td></tr>
+          <tr><td><strong>Slider</strong></td><td class="m">revslider</td><td>Theme sections</td><td>Rebuild</td></tr>
+          <tr><td><strong>SEO</strong></td><td>Yoast SEO</td><td>Shopify native plus metafields</td><td>Migrate</td></tr>
+          <tr><td><strong>Structured data</strong></td><td class="m">schema-and-structured-data-for-wp</td><td>Theme native, currently faulty (see 03)</td><td>Gain</td></tr>
+          <tr><td><strong>Funnels</strong></td><td>CartFlows, six indexed <code>/step/</code> URLs</td><td>No equivalent</td><td>Drop</td></tr>
+          <tr><td><strong>Loyalty</strong></td><td class="m">wployalty + wll-loyalty-launcher</td><td>Third party app plus manual balance import</td><td>Migrate</td></tr>
+          <tr><td><strong>Email</strong></td><td>Klaviyo</td><td>Native Shopify integration</td><td>Reconnect</td></tr>
+          <tr><td><strong>Forms</strong></td><td class="m">contact-form-7 + honeypot</td><td>Theme form or app</td><td>Rebuild</td></tr>
+          <tr><td><strong>Cart</strong></td><td class="m">modern-cart-woo</td><td>Theme cart drawer</td><td>Drop</td></tr>
+          <tr><td><strong>Payments</strong></td><td>WooPayments and PayPal Payments; Stripe and Square scripts both load</td><td>Shopify Payments (AU) plus PayPal</td><td>Migrate</td></tr>
+          <tr><td><strong>Stats</strong></td><td>Jetpack</td><td>Shopify analytics</td><td>Drop</td></tr>
+          <tr><td><strong>Analytics</strong></td><td class="m">GA4 G-9KFJ16PEXD</td><td>Re implement</td><td>Migrate</td></tr>
+          <tr><td><strong>Paid search</strong></td><td class="m">Google Ads AW-11395281161</td><td>Re tag conversions</td><td>Migrate</td></tr>
+          <tr><td><strong>Paid social</strong></td><td class="m">Meta Pixel 4777280245724770</td><td>Re tag events</td><td>Migrate</td></tr>
+          <tr><td><strong>Reviews</strong></td><td>WooCommerce native, 229 reviews</td><td>Review app plus CSV import</td><td>Migrate</td></tr>
+          <tr><td><strong>Catalogue</strong></td><td>21 variable products, 116 variants, 5 categories</td><td>Well inside Shopify limits</td><td>Migrate</td></tr>
+          <tr><td><strong>Wholesale</strong></td><td>Contact based, no form or portal (10 kg or 10 L threshold)</td><td>Same, or a B2B upgrade</td><td>Decision</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b class="lab">&#9670; Worth noting</b>
+      <p>The store is Australian but is served from Hostinger's Mumbai edge node, adding avoidable
+         latency for every Australian customer. Product pages ship <strong>198 to 283 KB of HTML
+         alone</strong> where a healthy figure is 30 to 80 KB. Time to first byte ranged from 518 ms
+         to 1,740 ms across two separate crawls, varying with edge cache state. Shopify's
+         infrastructure removes this problem rather than migrating it.</p>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Measured page weight, every product page</h3>
+    <p class="prose">All 21 product pages were fetched twice. The HTML payload was identical on both
+      runs, so these figures are stable rather than sampled. This is markup alone, before any CSS,
+      JavaScript, font or image request is counted.</p>
+
+    <div class="statrow">
+      <div class="stat"><span class="sn">216<i>KB</i></span><span class="sl">Median payload</span></div>
+      <div class="stat"><span class="sn">80<i>KB</i></span><span class="sl">Healthy ceiling</span></div>
+      <div class="stat alarm"><span class="sn">2.7<i>&times;</i></span><span class="sl">Over that ceiling</span></div>
+      <div class="stat alarm"><span class="sn">20<i>/21</i></span><span class="sl">Pages above 200 KB</span></div>
+    </div>
+
+    <div class="chart">
+      <div class="chart-cap">HTML payload per product page, kilobytes &nbsp;&#9670;&nbsp; measured 30 July 2026</div>
+      <div class="plot">
+        <div class="band-x">
+          <div class="bline" style="left:26.67%"></div>
+          <div class="blab" style="left:26.67%">80 KB healthy ceiling</div>
+        </div>
+
+        <div class="row"><span class="rl">Vanilla Beans (Grade B)</span><span class="rt"><i style="width:94.33%"></i></span><span class="rv">283</span></div>
+        <div class="row"><span class="rl">Vanilla Beans (Grade A)</span><span class="rt"><i style="width:93.33%"></i></span><span class="rv">280</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Beans (Grade A)</span><span class="rt"><i style="width:92.00%"></i></span><span class="rv">276</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Beans Extract (Grade B)</span><span class="rt"><i style="width:77.00%"></i></span><span class="rv">231</span></div>
+        <div class="row"><span class="rl">Vanilla Beans Extract (Grade B)</span><span class="rt"><i style="width:76.33%"></i></span><span class="rv">229</span></div>
+        <div class="row"><span class="rl">Vanilla Extract (Alcohol)</span><span class="rt"><i style="width:75.33%"></i></span><span class="rv">226</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Powder</span><span class="rt"><i style="width:74.33%"></i></span><span class="rv">223</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Beans (Grade B)</span><span class="rt"><i style="width:74.33%"></i></span><span class="rv">223</span></div>
+        <div class="row"><span class="rl">Vanilla Powder (Grade A)</span><span class="rt"><i style="width:72.67%"></i></span><span class="rv">218</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Beans (Grade A Low Length)</span><span class="rt"><i style="width:72.67%"></i></span><span class="rv">218</span></div>
+        <div class="row"><span class="rl">Vanilla Beans (Grade A Low Length)</span><span class="rt"><i style="width:72.00%"></i></span><span class="rv">216</span></div>
+        <div class="row"><span class="rl">Vanilla Bean Paste (Non-Alcoholic)</span><span class="rt"><i style="width:71.67%"></i></span><span class="rv">215</span></div>
+        <div class="row"><span class="rl">Vanilla Extract (Non-Alcohol)</span><span class="rt"><i style="width:71.67%"></i></span><span class="rv">215</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Bean Paste (Non-Alcoholic)</span><span class="rt"><i style="width:71.33%"></i></span><span class="rv">214</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Extract (Non-Alcohol)</span><span class="rt"><i style="width:71.33%"></i></span><span class="rv">214</span></div>
+        <div class="row"><span class="rl">Vanilla Bean Paste (Caviar Paste)</span><span class="rt"><i style="width:70.33%"></i></span><span class="rv">211</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Bean Paste (Alcoholic)</span><span class="rt"><i style="width:70.00%"></i></span><span class="rv">210</span></div>
+        <div class="row"><span class="rl">Vanilla Bean Paste (Alcoholic)</span><span class="rt"><i style="width:69.67%"></i></span><span class="rv">209</span></div>
+        <div class="row"><span class="rl">Madagascan Vanilla Extract (Alcohol)</span><span class="rt"><i style="width:69.33%"></i></span><span class="rv">208</span></div>
+        <div class="row"><span class="rl">Vanilla Bean Caviar Seeds</span><span class="rt"><i style="width:68.33%"></i></span><span class="rv">205</span></div>
+        <div class="row"><span class="rl">Vanilla Sugar</span><span class="rt"><i style="width:66.00%"></i></span><span class="rv">198</span></div>
+
+        <div class="axis">
+          <span style="left:0">0</span>
+          <span style="left:33.333%">100</span>
+          <span style="left:66.667%">200</span>
+          <span style="left:100%">300 KB</span>
+        </div>
+      </div>
+    </div>
+    <p class="prose" style="font-size:.93rem;color:var(--ink-soft);">
+      Not one page comes close to the ceiling. The three heaviest are also the three carrying the most
+      reviews, so the store's most valuable pages are its slowest, which is the worst possible pairing
+      for conversion.
+    </p>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <h2>Loss risk register</h2>
+        <p class="dek">Nine risks, ordered by severity. Each states what is actually lost if the item
+          is not handled before the old site is switched off.</p>
+      </div>
+    </div>
+
+    <div class="risk c1">
+      <div class="risk-top">
+        <span class="pill c1">Critical</span><span class="risk-id">RISK 01</span>
+        <h3>Every URL on the site changes</h3>
+      </div>
+      <p>Shopify enforces its own path prefixes, so not one existing URL survives. Products move to
+         <code>/products/</code>, categories to <code>/collections/</code>, pages to
+         <code>/pages/</code>, and blog posts to <code>/blogs/&lt;blog&gt;/</code>. The most damaging
+         case is the site's root level pages such as <code>/vanilla-pods/</code>, because Shopify has
+         no mechanism for serving a page at the domain root.</p>
+      <p>Seventy plus indexable URLs are affected: 21 products, 5 product categories, 21 pages,
+         13 blog posts, 4 blog categories, 1 tag, 1 author archive and 6 CartFlows steps.</p>
+      <div class="risk-why"><b>Recovery</b>
+        A complete 80 row redirect map has been built and cross checked against the product import
+        file. See section 07.</div>
+    </div>
+
+    <div class="risk c1">
+      <div class="risk-top">
+        <span class="pill c1">Critical</span><span class="risk-id">RISK 02</span>
+        <h3>The pages that rank are Elementor builds with no export path</h3>
+      </div>
+      <p>This is the single largest exposure in the project. <code>/vanilla-pods/</code> carries
+         roughly <strong>1,800 to 2,000 words of unique educational content</strong> covering grade A,
+         B and C explanations, culinary usage guidance, sourcing and quality detail, all alongside its
+         product listings. The same pattern holds for <code>/vanilla-paste/</code>,
+         <code>/vanilla-extract/</code>, <code>/vanilla-powder/</code> and
+         <code>/vanilla-caviar-seeds/</code>.</p>
+      <p>By contrast the matching <code>/product-category/</code> pages carry a single paragraph each.
+         The landing pages are doing the ranking work, and Elementor offers no automated path into
+         Shopify. Every one must be re authored by hand with copy, heading hierarchy and internal
+         links preserved.</p>
+      <div class="risk-why"><b>Recommendation</b>
+        Rebuild this content into the matching Shopify <strong>collection description</strong> rather
+        than a standalone page. That consolidates content with products and resolves RISK 03 in the
+        same move. A redirect on its own is not sufficient: send Google to an empty collection and the
+        ranking goes with it.</div>
+    </div>
+
+    <div class="risk c1">
+      <div class="risk-top">
+        <span class="pill c1">Critical</span><span class="risk-id">RISK 03</span>
+        <h3>Two indexable pages compete for every category keyword</h3>
+      </div>
+      <p>For all five categories, both a root level landing page and a
+         <code>/product-category/</code> archive are live and indexable, targeting the same terms.
+         That is keyword cannibalisation running across the store's entire commercial vocabulary.</p>
+      <div class="risk-why"><b>Opportunity</b>
+        Migration forces a decision that has been deferred. Merging each pair into one Shopify
+        collection fixes the duplication permanently, and both old URLs redirect to the same
+        destination. This is already reflected in the redirect map.</div>
+    </div>
+
+    <div class="risk c2">
+      <div class="risk-top">
+        <span class="pill c2">High</span><span class="risk-id">RISK 04</span>
+        <h3>229 customer reviews do not migrate automatically</h3>
+      </div>
+      <p>These are WooCommerce native reviews carrying verified purchase status. All 229 are five
+         star, and <strong>160 of them, or 70 percent, sit on just three products</strong>: Vanilla
+         Beans Grade B with 57, Vanilla Beans Grade A with 53, and Madagascan Vanilla Beans Grade A
+         with 50. Those are the store's highest consideration listings.</p>
+      <p>Nothing in a standard platform migration carries reviews across. Left behind, they become
+         unrecoverable the moment WordPress is decommissioned.</p>
+      <div class="risk-why"><b>Status</b>
+        Extracted and delivered as an import ready file. One limitation applies, covered in section 08.</div>
+    </div>
+
+    <div class="risk c2">
+      <div class="risk-top">
+        <span class="pill c2">High</span><span class="risk-id">RISK 05</span>
+        <h3>Loyalty point balances are a real financial liability</h3>
+      </div>
+      <p>WPLoyalty awards 3 points per dollar spent, redeemable at 900 points for $10 off. A customer
+         holding 2,700 points is holding $30 of committed discount. No automated path moves these
+         balances into a Shopify loyalty app.</p>
+      <div class="risk-why"><b>Action required</b>
+        Export <code>customer_email</code> against <code>points_balance</code> before decommissioning.
+        Returning customers who log in to a zero balance is the failure mode that costs the most
+        goodwill, and it is silent: you find out through complaints, not dashboards.</div>
+    </div>
+
+    <div class="risk c2">
+      <div class="risk-top">
+        <span class="pill c2">High</span><span class="risk-id">RISK 06</span>
+        <h3>Shipping rates will break on import</h3>
+      </div>
+      <p>Not one of the 116 variants has a weight set in WooCommerce. Parent products carry a
+         placeholder weight of <code>17</code> and dimensions of <code>57 &times; 95 &times; 156</code>,
+         which cannot be correct for a 25 g pack of vanilla beans. WooCommerce tolerates this because
+         shipping is configured elsewhere. Shopify does not.</p>
+      <div class="risk-why"><b>Resolved in the import file</b>
+        Weights were derived from each variant's own size label, giving 116 of 116 populated.
+        See section 09.</div>
+    </div>
+
+    <div class="risk c3">
+      <div class="risk-top">
+        <span class="pill c3">Medium</span><span class="risk-id">RISK 07</span>
+        <h3>A slug collision that a careless redirect will destroy</h3>
+      </div>
+      <p><code>/vanilla-sugar/</code> is a blog post. <code>/shop/vanilla-sugar/</code> is a product.
+         Both return HTTP 200. They are unrelated records sharing a slug, and they need different
+         Shopify destinations: <code>/blogs/news/vanilla-sugar</code> and
+         <code>/products/vanilla-sugar</code> respectively.</p>
+      <div class="risk-why"><b>Status</b>
+        Both rows are present and flagged in the redirect map.</div>
+    </div>
+
+    <div class="risk c3">
+      <div class="risk-top">
+        <span class="pill c3">Medium</span><span class="risk-id">RISK 08</span>
+        <h3>Pre WordPress URLs are still indexed and already returning 404</h3>
+      </div>
+      <p><code>neugininaturals.com.au/contact-us.php</code> appears in Google's index but returns 404
+         today. This is link equity from an earlier, pre WordPress version of the site that is
+         currently being discarded: a loss that predates the migration and can be recovered during it.</p>
+      <div class="risk-why"><b>Status</b>
+        Six legacy <code>.php</code> paths are included in the map. Three are confirmed, three are
+        educated guesses needing Search Console to verify.</div>
+    </div>
+
+    <div class="risk c3">
+      <div class="risk-top">
+        <span class="pill c3">Medium</span><span class="risk-id">RISK 09</span>
+        <h3>Catalogue data quality will migrate faults along with content</h3>
+      </div>
+      <p>Three defects were found across the catalogue. All 116 variants share their parent product's
+         SKU, so only 20 distinct SKUs exist store wide. Every product has exactly one image, giving
+         21 images for the entire catalogue. And there are two SKU anomalies: a stray space inside
+         <code>vanilla- bean-caviar-seeds</code>, and Vanilla Sugar carrying the unrelated SKU
+         <code>vanilla-powder-blend</code>.</p>
+      <div class="risk-why"><b>Partly resolved</b>
+        SKUs and the stray space are fixed in the import file. Photography is the one item data work
+        cannot fix, and it is the highest value task after go live.</div>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <h2>What you are not losing, and what you gain</h2>
+        <p class="dek">Three faults on the current site are repaired by migrating properly. This
+          materially changes the return on the project.</p>
+      </div>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Product structured data is entirely absent</h3>
+    <p class="prose">Product pages emit exactly one <code>ld+json</code> block, containing only
+       <code>SiteNavigationElement</code> and <code>BreadcrumbList</code>. There is no
+       <code>Product</code>, no <code>Offer</code> and no <code>AggregateRating</code> anywhere on the
+       page. This was verified directly against the raw HTML.</p>
+    <p class="prose">The practical consequence: <strong>229 five star reviews are generating no star
+       ratings in Google</strong>. No price or availability rich results either. The
+       <code>schema-and-structured-data-for-wp</code> plugin is installed but is not producing product
+       markup. Separately, <code>og:type</code> is set to <code>article</code> on product pages,
+       which is wrong.</p>
+    <p class="prose">Nearly every Shopify theme emits correct <code>Product</code> schema by default.
+       Combined with a review app supplying <code>AggregateRating</code>, this is a visibility gain,
+       not a loss.</p>
+
+    <h3><span class="mark">&#9670;</span>Performance improves without any optimisation work</h3>
+    <p class="prose">Elementor, Revolution Slider, Jetpack and eleven other plugins produce 200 to
+       283 KB of HTML per product page at 850 to 1,750 ms time to first byte, served from the wrong
+       continent. Shopify's infrastructure resolves both the payload and the geography.</p>
+
+    <h3><span class="mark">&#9670;</span>Structural problems get fixed rather than carried over</h3>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Faults repaired as part of the migration</caption>
+        <thead><tr><th>Fault on WooCommerce today</th><th>State after migration</th></tr></thead>
+        <tbody>
+          <tr><td>20 distinct SKUs across 116 sellable variants</td><td><strong>116 unique SKUs</strong></td></tr>
+          <tr><td>0 of 116 variants carry a shipping weight</td><td><strong>116 of 116 populated</strong></td></tr>
+          <tr><td>Landing page and category page compete for each keyword</td><td>One collection per category</td></tr>
+          <tr><td>Malformed SKU with an embedded space</td><td>Cleaned</td></tr>
+          <tr><td>Two products with no SKU at all</td><td>Generated from handle</td></tr>
+          <tr><td>No <code>Product</code> or <code>AggregateRating</code> schema</td><td>Theme native structured data</td></tr>
+          <tr><td><code>og:type</code> set to <code>article</code> on products</td><td>Correct by default</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b class="lab">&#9670; One observation</b>
+      <p>The most recent review on the site dates from <strong>2 April 2025</strong>, fifteen months
+         before this audit. Review collection has stopped entirely. A store holding 229 unbroken five
+         star reviews, none of which are visible in search results, has two compounding problems that
+         a Shopify and review app setup solves together. This may be the largest single upside in the
+         project.</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <h2>What must be exported before anything is switched off</h2>
+        <p class="dek">Seven items in priority order. Each becomes unrecoverable once the WordPress
+          install is decommissioned.</p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li><b>All 229 product reviews</b>
+        <p>In the target review app's import format, preserving reviewer name, date, rating and
+           verified purchase status. <span class="pill ok">Delivered</span></p></li>
+      <li><b>Loyalty point balances</b>
+        <p>A customer email against points export from WPLoyalty. This is a monetary liability, not a
+           nice to have.</p></li>
+      <li><b>Customer records and order history</b>
+        <p>Full WooCommerce export. Segment repeat buyers separately, since they are the group most
+           affected by a broken loyalty or account transition.</p></li>
+      <li><b>The five Elementor landing pages, in full</b>
+        <p>Clean text or HTML with heading structure intact. This is RISK 02, the largest exposure in
+           the project, and there is no automated route.</p></li>
+      <li><b>Product content and imagery</b>
+        <p>Descriptions, SEO fields and images for all 21 products.
+           <span class="pill ok">Delivered</span></p></li>
+      <li><b>Search Console top pages and queries</b>
+        <p>The full 16 month window. Without this baseline there is no way to measure what the
+           migration cost or gained, and no evidence for which redirects matter most.</p></li>
+      <li><b>Klaviyo lists, segments and flow definitions</b>
+        <p>Changing the upstream integration breaks flow triggers. Document them before, not after.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <h2>Recommended sequence</h2>
+        <p class="dek">Seven phases. The ordering is load bearing, because several steps silently fail
+          if run early.</p>
+      </div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <caption>&#9670; Migration phases, dependencies running top to bottom</caption>
+        <thead><tr><th style="width:60px;">Phase</th><th>Work</th><th>Why it sits here</th></tr></thead>
+        <tbody>
+          <tr><td class="m"><strong>00</strong></td><td>Search Console baseline export and a frozen full site URL crawl</td><td>Becomes the source of truth for the redirect map and for before and after measurement</td></tr>
+          <tr><td class="m"><strong>01</strong></td><td>Export all seven assets from section 04</td><td>Everything downstream depends on it, and nothing is recoverable later</td></tr>
+          <tr><td class="m"><strong>02</strong></td><td>Build Shopify: 21 products, 116 variants, 5 collections with the landing page content rebuilt into them</td><td>Products must exist before reviews can attach to them</td></tr>
+          <tr><td class="m"><strong>03</strong></td><td>Import reviews, install and seed the loyalty app, reconnect Klaviyo</td><td>Review import matches on product handle, so products come first or rows drop silently</td></tr>
+          <tr><td class="m"><strong>04</strong></td><td>Upload all 80 redirects, legacy <code>.php</code> paths included</td><td>The single highest impact step in the project</td></tr>
+          <tr><td class="m"><strong>05</strong></td><td>Go live, verify GA4, Google Ads and Meta Pixel, submit the new sitemap</td><td>Tracking gaps here stay invisible until reporting looks wrong weeks later</td></tr>
+          <tr><td class="m"><strong>06</strong></td><td>Compare against baseline at 30, 60 and 90 days</td><td>Catches partial ranking loss while recovery is still cheap</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note stop">
+      <b class="lab">&#9670; Do not compress phase 04</b>
+      <p>Rushing or partially completing the redirect upload will cause more traffic loss than every
+         other risk in this register combined. It is also the cheapest step to get right, because the
+         work is already done.</p>
+    </div>
+  </section>
+
+  <!-- ============ 06 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div>
+        <h2>Two things needed from you</h2>
+        <p class="dek">Both change the work materially. Neither blocks the phases already underway.</p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li><b>Google Search Console access</b>
+        <p>The conclusion that the five Elementor landing pages carry the ranking weight is inferred
+           from content depth and site structure, not from traffic data. Search Console would confirm
+           redirect priority, verify the three unconfirmed legacy <code>.php</code> paths, and reveal
+           any indexed URL the sitemaps do not list, query parameter variants in particular.</p></li>
+      <li><b>A decision on neugininaturals.co.uk</b>
+        <p>A sister UK site exists. If its content overlaps the Australian store there is a cross
+           domain duplication question to settle, and if both are migrating, doing them together
+           costs substantially less than doing them in sequence.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ 07 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">07</div>
+      <div>
+        <h2>Deliverable: redirect map, 80 URLs</h2>
+        <p class="dek">Upload via Shopify admin, then Content, then URL Redirects, then Import. The two
+          column file is upload ready; the annotated file adds type and notes for review.</p>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="file"><span class="fn">shopify-redirects-import.csv</span><span class="fs">4.7 KB</span>
+        <p class="fd">Exactly two columns, 80 rows. This is the one to upload.</p></div>
+      <div class="file"><span class="fn">shopify-redirects-annotated.csv</span><span class="fs">8.7 KB</span>
+        <p class="fd">Same rows plus <span class="mono">Type</span> and <span class="mono">Notes</span>. Reference only, since extra columns will fail the importer.</p></div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <caption>&#9670; Composition by record type</caption>
+        <thead><tr><th>Type</th><th class="num">Rows</th><th>Type</th><th class="num">Rows</th></tr></thead>
+        <tbody>
+          <tr><td>Product</td><td class="num">21</td><td>Blog category</td><td class="num">4</td></tr>
+          <tr><td>Page</td><td class="num">13</td><td>Policy</td><td class="num">2</td></tr>
+          <tr><td>Blog post</td><td class="num">11</td><td>Feed</td><td class="num">2</td></tr>
+          <tr><td>Legacy <span class="mono">.php</span></td><td class="num">6</td><td>Blog index, tag, author</td><td class="num">3</td></tr>
+          <tr><td>CartFlows</td><td class="num">6</td><td>Orphan</td><td class="num">1</td></tr>
+          <tr><td>Collection</td><td class="num">5</td><td>Slug collision</td><td class="num">1</td></tr>
+          <tr><td>Money page</td><td class="num">5</td><td><strong>Total</strong></td><td class="num"><strong>80</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Verify these five first</h3>
+    <p class="prose">A redirect here that lands on an empty collection loses the ranking it was meant
+       to protect. Confirm the content is in place before go live, not after.</p>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Priority rows, highest ranking value in the map</caption>
+        <thead><tr><th class="m">Redirect from</th><th class="m">Redirect to</th><th>Depends on</th></tr></thead>
+        <tbody>
+          <tr><td class="m">/vanilla-pods/</td><td class="m">/collections/vanilla-pods</td><td>1,800 to 2,000 words rebuilt into the collection description</td></tr>
+          <tr><td class="m">/vanilla-paste/</td><td class="m">/collections/vanilla-paste</td><td>Same</td></tr>
+          <tr><td class="m">/vanilla-extract/</td><td class="m">/collections/vanilla-extract</td><td>Same</td></tr>
+          <tr><td class="m">/vanilla-powder/</td><td class="m">/collections/vanilla-powder</td><td>Same</td></tr>
+          <tr><td class="m">/vanilla-caviar-seeds/</td><td class="m">/collections/vanilla-caviar-seeds</td><td>Same</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Complete map</h3>
+    <div class="tw">
+      <table>
+        <caption>&#9670; All 80 redirects, grouped by record type</caption>
+        <thead><tr><th class="m" style="width:44%;">Redirect from</th><th class="m">Redirect to</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="2">Products, 21 rows</td></tr>
+          <tr><td class="m">/shop/vanilla-beans-grade-a/</td><td class="m">/products/vanilla-beans-grade-a</td></tr>
+          <tr><td class="m">/shop/vanilla-beans-grade-b/</td><td class="m">/products/vanilla-beans-grade-b</td></tr>
+          <tr><td class="m">/shop/vanilla-beans-grade-a-low-length/</td><td class="m">/products/vanilla-beans-grade-a-low-length</td></tr>
+          <tr><td class="m">/shop/vanilla-beans-extract-grade-b/</td><td class="m">/products/vanilla-beans-extract-grade-b</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-beans-grade-a/</td><td class="m">/products/madagascan-vanilla-beans-grade-a</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-beans-grade-b/</td><td class="m">/products/madagascan-vanilla-beans-grade-b</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-beans-grade-a-low-length/</td><td class="m">/products/madagascan-vanilla-beans-grade-a-low-length</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-beans-extract-grade-b/</td><td class="m">/products/madagascan-vanilla-beans-extract-grade-b</td></tr>
+          <tr><td class="m">/shop/vanilla-extract-alcoholic/</td><td class="m">/products/vanilla-extract-alcoholic</td></tr>
+          <tr><td class="m">/shop/vanilla-extract-non-alcoholic/</td><td class="m">/products/vanilla-extract-non-alcoholic</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-extract-alcoholic/</td><td class="m">/products/madagascan-vanilla-extract-alcoholic</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-extract-non-alcoholic/</td><td class="m">/products/madagascan-vanilla-extract-non-alcoholic</td></tr>
+          <tr><td class="m">/shop/vanilla-bean-paste-alcoholic/</td><td class="m">/products/vanilla-bean-paste-alcoholic</td></tr>
+          <tr><td class="m">/shop/vanilla-bean-paste-non-alcoholic/</td><td class="m">/products/vanilla-bean-paste-non-alcoholic</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-bean-paste-alcoholic/</td><td class="m">/products/madagascan-vanilla-bean-paste-alcoholic</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-bean-paste-non-alcoholic/</td><td class="m">/products/madagascan-vanilla-bean-paste-non-alcoholic</td></tr>
+          <tr><td class="m">/shop/vanilla-bean-paste-caviar/</td><td class="m">/products/vanilla-bean-paste-caviar</td></tr>
+          <tr><td class="m">/shop/vanilla-powder-grade-a/</td><td class="m">/products/vanilla-powder-grade-a</td></tr>
+          <tr><td class="m">/shop/madagascan-vanilla-powder/</td><td class="m">/products/madagascan-vanilla-powder</td></tr>
+          <tr><td class="m">/shop/vanilla-bean-caviar-seeds/</td><td class="m">/products/vanilla-bean-caviar-seeds</td></tr>
+          <tr><td class="m">/shop/vanilla-sugar/</td><td class="m">/products/vanilla-sugar</td></tr>
+
+          <tr class="grp"><td colspan="2">Money pages, 5 rows, content rebuild required</td></tr>
+          <tr><td class="m">/vanilla-pods/</td><td class="m">/collections/vanilla-pods</td></tr>
+          <tr><td class="m">/vanilla-paste/</td><td class="m">/collections/vanilla-paste</td></tr>
+          <tr><td class="m">/vanilla-extract/</td><td class="m">/collections/vanilla-extract</td></tr>
+          <tr><td class="m">/vanilla-powder/</td><td class="m">/collections/vanilla-powder</td></tr>
+          <tr><td class="m">/vanilla-caviar-seeds/</td><td class="m">/collections/vanilla-caviar-seeds</td></tr>
+
+          <tr class="grp"><td colspan="2">Product categories, 5 rows</td></tr>
+          <tr><td class="m">/product-category/vanilla-pods/</td><td class="m">/collections/vanilla-pods</td></tr>
+          <tr><td class="m">/product-category/vanilla-paste/</td><td class="m">/collections/vanilla-paste</td></tr>
+          <tr><td class="m">/product-category/vanilla-extract/</td><td class="m">/collections/vanilla-extract</td></tr>
+          <tr><td class="m">/product-category/vanilla-powder/</td><td class="m">/collections/vanilla-powder</td></tr>
+          <tr><td class="m">/product-category/vanilla-caviar-seeds/</td><td class="m">/collections/vanilla-caviar-seeds</td></tr>
+
+          <tr class="grp"><td colspan="2">Pages, policies and orphans, 16 rows</td></tr>
+          <tr><td class="m">/shop/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/shop/page/2/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/shop/page/3/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/my-account/</td><td class="m">/account</td></tr>
+          <tr><td class="m">/wholesale/</td><td class="m">/pages/wholesale</td></tr>
+          <tr><td class="m">/faqs/</td><td class="m">/pages/faqs</td></tr>
+          <tr><td class="m">/testimonials/</td><td class="m">/pages/reviews</td></tr>
+          <tr><td class="m">/about-us/</td><td class="m">/pages/about-us</td></tr>
+          <tr><td class="m">/our-history/</td><td class="m">/pages/our-history</td></tr>
+          <tr><td class="m">/rewards-points/</td><td class="m">/pages/rewards-points</td></tr>
+          <tr><td class="m">/contact-us/</td><td class="m">/pages/contact-us</td></tr>
+          <tr><td class="m">/contact/</td><td class="m">/pages/contact-us</td></tr>
+          <tr><td class="m">/special-brewing/</td><td class="m">/pages/special-brewing</td></tr>
+          <tr><td class="m">/checkout-old/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/refund-returns/</td><td class="m">/policies/refund-policy</td></tr>
+          <tr><td class="m">/privacy-policy/</td><td class="m">/policies/privacy-policy</td></tr>
+
+          <tr class="grp"><td colspan="2">Blog, 19 rows</td></tr>
+          <tr><td class="m">/blog/</td><td class="m">/blogs/news</td></tr>
+          <tr><td class="m">/what-are-vanilla-beans/</td><td class="m">/blogs/news/what-are-vanilla-beans</td></tr>
+          <tr><td class="m">/health-benefits-of-vanilla-vanilla-extract/</td><td class="m">/blogs/news/health-benefits-of-vanilla-vanilla-extract</td></tr>
+          <tr><td class="m">/glow-your-skin-with-vanilla/</td><td class="m">/blogs/news/glow-your-skin-with-vanilla</td></tr>
+          <tr><td class="m">/for-the-vanilla-knowledge/</td><td class="m">/blogs/news/for-the-vanilla-knowledge</td></tr>
+          <tr><td class="m">/live-with-vanilla/</td><td class="m">/blogs/news/live-with-vanilla</td></tr>
+          <tr><td class="m">/healthy-breakfast-recipes/</td><td class="m">/blogs/news/healthy-breakfast-recipes</td></tr>
+          <tr><td class="m">/fun-facts-of-vanilla/</td><td class="m">/blogs/news/fun-facts-of-vanilla</td></tr>
+          <tr><td class="m">/vanilla-bean-powder/</td><td class="m">/blogs/news/vanilla-bean-powder</td></tr>
+          <tr><td class="m">/vanilla-panna-cotta-a-classic-italian-dessert/</td><td class="m">/blogs/news/vanilla-panna-cotta-a-classic-italian-dessert</td></tr>
+          <tr><td class="m">/vanilla-french-toast-a-sweet-breakfast-classic/</td><td class="m">/blogs/news/vanilla-french-toast-a-sweet-breakfast-classic</td></tr>
+          <tr><td class="m">/from-bean-to-plate-how-real-vanilla-flavor-reaches-your-favourite-dishes/</td><td class="m">/blogs/news/from-bean-to-plate-how-real-vanilla-flavor-reaches-your-favourite-dishes</td></tr>
+          <tr><td class="m"><strong>/vanilla-sugar/</strong> <span class="pill c3">collision</span></td><td class="m">/blogs/news/vanilla-sugar</td></tr>
+          <tr><td class="m">/category/vanilla/</td><td class="m">/blogs/news/tagged/vanilla</td></tr>
+          <tr><td class="m">/category/health-benefits/</td><td class="m">/blogs/news/tagged/health-benefits</td></tr>
+          <tr><td class="m">/category/natural/</td><td class="m">/blogs/news/tagged/natural</td></tr>
+          <tr><td class="m">/category/uncategorised/</td><td class="m">/blogs/news/tagged/uncategorised</td></tr>
+          <tr><td class="m">/tag/health-benefits/</td><td class="m">/blogs/news/tagged/health-benefits</td></tr>
+          <tr><td class="m">/author/nn_admin/</td><td class="m">/blogs/news</td></tr>
+
+          <tr class="grp"><td colspan="2">CartFlows steps, 6 rows</td></tr>
+          <tr><td class="m">/step/sales-landing/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/step/neugini/</td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/step/thank-you/</td><td class="m">/</td></tr>
+          <tr><td class="m">/step/thank-you-2/</td><td class="m">/</td></tr>
+          <tr><td class="m">/step/footerbuilder-ldp/</td><td class="m">/</td></tr>
+          <tr><td class="m">/step/footerbuilder-ldp-2/</td><td class="m">/</td></tr>
+
+          <tr class="grp"><td colspan="2">Legacy .php and feeds, 8 rows</td></tr>
+          <tr><td class="m">/index.php</td><td class="m">/</td></tr>
+          <tr><td class="m">/contact-us.php <span class="pill c3">confirmed indexed</span></td><td class="m">/pages/contact-us</td></tr>
+          <tr><td class="m">/about-us.php</td><td class="m">/pages/about-us</td></tr>
+          <tr><td class="m">/shop.php <span class="pill c3">unverified</span></td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/products.php <span class="pill c3">unverified</span></td><td class="m">/collections/all</td></tr>
+          <tr><td class="m">/faq.php <span class="pill c3">unverified</span></td><td class="m">/pages/faqs</td></tr>
+          <tr><td class="m">/feed/</td><td class="m">/blogs/news.atom</td></tr>
+          <tr><td class="m">/comments/feed/</td><td class="m">/blogs/news.atom</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b class="lab">&#9670; Two Shopify limitations to plan around</b>
+      <p><strong>No wildcards or regex.</strong> Shopify's redirect tool matches literal paths only,
+         so every row must be explicit. That is why the map runs to 80 rows rather than a handful of
+         patterns.</p>
+      <p><strong>Query strings are ignored on match.</strong> Indexed variant URLs carrying
+         <code>?attribute_pa_options=100g</code> and similar will resolve to the base product page.
+         Acceptable here, but worth knowing before diagnosing it as a fault later.</p>
+      <p><code>/cart/</code> and <code>/checkout/</code> are deliberately excluded, because those
+         paths are native in Shopify and a redirect would conflict with them.</p>
+    </div>
+  </section>
+
+  <!-- ============ 08 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">08</div>
+      <div>
+        <h2>Deliverable: 229 reviews extracted</h2>
+        <p class="dek">Pulled from the WooCommerce Store API with pagination, then normalised. HTML
+          stripped, entities decoded, dates and verified status preserved.</p>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="file"><span class="fn">reviews-judgeme-import.csv</span><span class="fs">30.5 KB</span>
+        <p class="fd">229 rows, import ready, keyed on <span class="mono">product_handle</span>.</p></div>
+      <div class="file"><span class="fn">reviews-full-with-source-ids.csv</span><span class="fs">40.7 KB</span>
+        <p class="fd">Same data plus original WooCommerce review and product IDs, for reconciliation or remapping to another app's column names.</p></div>
+      <div class="file"><span class="fn">reviews-raw.json</span><span class="fs">722 KB</span>
+        <p class="fd">Untouched API response, kept as the backup of record.</p></div>
+    </div>
+
+    <div class="checks">
+      <div class="check"><span class="k">Reviews extracted</span><span class="v">229</span><span class="s">complete</span></div>
+      <div class="check"><span class="k">Five star ratings</span><span class="v">229 / 229</span><span class="s">100%</span></div>
+      <div class="check"><span class="k">Verified purchasers</span><span class="v">219</span><span class="s">95.6%</span></div>
+      <div class="check"><span class="k">Date range</span><span class="v">19 Mar 2023 to 2 Apr 2025</span><span class="s">2 years</span></div>
+      <div class="check"><span class="k">Empty review bodies</span><span class="v">1</span><span class="s">flagged</span></div>
+      <div class="check"><span class="k">Handles matching a product</span><span class="v">16 / 16</span><span class="s">verified</span></div>
+    </div>
+
+    <div class="note">
+      <b class="lab">&#9670; Correction to an earlier figure</b>
+      <p>The count was initially reported as 222, taken from the review tab labels on each product
+         page. The API returns <strong>229</strong>. Several products display an inaccurate tab
+         counter, with Madagascan Vanilla Extract (Alcohol) showing zero while holding five reviews.
+         229 is the correct figure and the delivered file contains all of them.</p>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Distribution across the catalogue</h3>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Reviews by product, 70 percent concentrated on three listings</caption>
+        <thead><tr><th>Product</th><th class="num">Reviews</th><th class="num">Share</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Vanilla Beans (Grade B)</strong></td><td class="num"><strong>57</strong></td><td class="num">24.9%</td></tr>
+          <tr><td><strong>Vanilla Beans (Grade A)</strong></td><td class="num"><strong>53</strong></td><td class="num">23.1%</td></tr>
+          <tr><td><strong>Madagascan Vanilla Beans (Grade A)</strong></td><td class="num"><strong>50</strong></td><td class="num">21.8%</td></tr>
+          <tr><td>Vanilla Extract (Alcohol)</td><td class="num">14</td><td class="num">6.1%</td></tr>
+          <tr><td>Madagascan Vanilla Powder</td><td class="num">13</td><td class="num">5.7%</td></tr>
+          <tr><td>Vanilla Powder (Grade A)</td><td class="num">9</td><td class="num">3.9%</td></tr>
+          <tr><td>Vanilla Extract (Non-Alcohol)</td><td class="num">6</td><td class="num">2.6%</td></tr>
+          <tr><td>Vanilla Bean Paste (Non-Alcoholic)</td><td class="num">6</td><td class="num">2.6%</td></tr>
+          <tr><td>Madagascan Vanilla Extract (Alcohol)</td><td class="num">5</td><td class="num">2.2%</td></tr>
+          <tr><td>Madagascan Vanilla Bean Paste (Non-Alcoholic)</td><td class="num">4</td><td class="num">1.7%</td></tr>
+          <tr><td>Madagascan Vanilla Extract (Non-Alcohol)</td><td class="num">4</td><td class="num">1.7%</td></tr>
+          <tr><td>Vanilla Bean Paste (Caviar Paste)</td><td class="num">3</td><td class="num">1.3%</td></tr>
+          <tr><td>Vanilla Sugar</td><td class="num">2</td><td class="num">0.9%</td></tr>
+          <tr><td>Madagascan Vanilla Beans (Grade A Low Length)</td><td class="num">1</td><td class="num">0.4%</td></tr>
+          <tr><td>Vanilla Bean Paste (Alcoholic)</td><td class="num">1</td><td class="num">0.4%</td></tr>
+          <tr><td>Madagascan Vanilla Bean Paste (Alcoholic)</td><td class="num">1</td><td class="num">0.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b class="lab">&#9670; Known limitation: reviewer email addresses</b>
+      <p>The public Store API withholds email addresses, so <code>reviewer_email</code> is empty in
+         all 229 rows. The import will succeed, but reviews will not be linked to Shopify customer
+         records, and the review app will not be able to send follow up requests to those buyers.</p>
+      <p>Recovering the emails requires authenticated access: a WooCommerce REST API key, or a
+         <code>wp_comments</code> table export including <code>comment_author_email</code>. With
+         WordPress admin access this column can be populated before import.</p>
+      <p>Also confirm the column headers against your chosen app's current template before uploading.
+         The delivered file uses Judge.me's documented column names. Loox and Okendo expect different
+         names for the same data, and app templates change.</p>
+    </div>
+  </section>
+
+  <!-- ============ 09 ============ -->
+  <section class="pb">
+    <div class="sec-head">
+      <div class="sec-num">09</div>
+      <div>
+        <h2>Deliverable: product catalogue, and what was repaired</h2>
+        <p class="dek">21 products across 116 variant rows. Handles were cross checked against the
+          redirect map in both directions with zero mismatches.</p>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="file"><span class="fn">shopify-products-import.csv</span><span class="fs">86.6 KB</span>
+        <p class="fd">116 rows. Shopify admin, then Products, then Import.</p></div>
+      <div class="file"><span class="fn">products-data-issues.csv</span><span class="fs">0.8 KB</span>
+        <p class="fd">Ten data faults found, each marked as fixed or flagged for your decision.</p></div>
+      <div class="file"><span class="fn">variant-flat.csv</span><span class="fs">10.4 KB</span>
+        <p class="fd">Flat variant dump for independent price reconciliation against WooCommerce.</p></div>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Validation</h3>
+    <div class="checks">
+      <div class="check"><span class="k">Variant rows</span><span class="v">116</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Products with a title row</span><span class="v">21</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Unique handles</span><span class="v">21</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Unique SKUs</span><span class="v">116</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Blank option values</span><span class="v">0</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Blank prices</span><span class="v">0</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Variants with zero weight</span><span class="v">0</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Products without tags</span><span class="v">0</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Products without an image</span><span class="v">0</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Redirect targets matching a handle</span><span class="v">21 / 21</span><span class="s">pass</span></div>
+      <div class="check"><span class="k">Handles matching a redirect</span><span class="v">21 / 21</span><span class="s">pass</span></div>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Repair one: SKUs, from 20 to 116</h3>
+    <p class="prose">In WooCommerce every variant of a product shares its parent SKU, leaving only 20
+       distinct SKUs for 116 sellable units. Because the variant is the unit of sale in Shopify, this
+       breaks inventory tracking and accounting. SKUs were regenerated on a
+       <code>{base}-{SIZE}</code> pattern:</p>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Example: Vanilla Extract (Alcohol)</caption>
+        <thead><tr><th class="m">SKU</th><th class="m">Size</th><th class="num">Grams</th><th class="num">Price AUD</th></tr></thead>
+        <tbody>
+          <tr><td class="m">vanilla-extract-alcoholic-250ML</td><td class="m">250 ml</td><td class="num">250</td><td class="num">36.00</td></tr>
+          <tr><td class="m">vanilla-extract-alcoholic-500ML</td><td class="m">500 ml</td><td class="num">500</td><td class="num">49.00</td></tr>
+          <tr><td class="m">vanilla-extract-alcoholic-1LTR</td><td class="m">1 ltr</td><td class="num">1000</td><td class="num">74.00</td></tr>
+          <tr><td class="m">vanilla-extract-alcoholic-2LTR</td><td class="m">2 ltr</td><td class="num">2000</td><td class="num">139.00</td></tr>
+          <tr><td class="m">vanilla-extract-alcoholic-5LTR</td><td class="m">5 ltr</td><td class="num">5000</td><td class="num">309.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Three anomalies were handled alongside. The stray space inside
+       <code>vanilla- bean-caviar-seeds</code> was removed, and two low length products that carried no
+       SKU at all had one generated from their handle.</p>
+    <div class="note warn">
+      <b class="lab">&#9670; One decision left with you</b>
+      <p>Vanilla Sugar carries the SKU <code>vanilla-powder-blend</code>, which does not describe the
+         product. It was left unchanged on the assumption that your accounting records may already use
+         that code. Say the word and it becomes <code>vanilla-sugar-*</code>.</p>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Repair two: shipping weights, from 0 to 116</h3>
+    <p class="prose">This is the most consequential fix. No variant in WooCommerce has a weight, and
+       parent products carry a placeholder <code>17</code> with implausible dimensions. Imported as is,
+       weight based and carrier calculated shipping would not function.</p>
+    <p class="prose">Weights were derived from each variant's own size label. The catalogue used two
+       separate WooCommerce attribute taxonomies, <code>pa_options</code> for weight based products and
+       <code>pa_size</code> for volume based ones, which were unified under a single Shopify option
+       named <strong>Size</strong>.</p>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Size label to gram conversion, applied across all 116 variants</caption>
+        <thead><tr><th class="m">Label</th><th class="num">Grams</th><th class="m">Label</th><th class="num">Grams</th></tr></thead>
+        <tbody>
+          <tr><td class="m">25g</td><td class="num">25</td><td class="m">230 ml</td><td class="num">230</td></tr>
+          <tr><td class="m">50g</td><td class="num">50</td><td class="m">250 ml</td><td class="num">250</td></tr>
+          <tr><td class="m">100g</td><td class="num">100</td><td class="m">500 ml</td><td class="num">500</td></tr>
+          <tr><td class="m">200g</td><td class="num">200</td><td class="m">1 ltr</td><td class="num">1000</td></tr>
+          <tr><td class="m">500g</td><td class="num">500</td><td class="m">2 ltr</td><td class="num">2000</td></tr>
+          <tr><td class="m">1kg</td><td class="num">1000</td><td class="m">5 ltr</td><td class="num">5000</td></tr>
+          <tr><td class="m">5kg</td><td class="num">5000</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b class="lab">&#9670; Two caveats before go live</b>
+      <p>These are <strong>net product weights with no packaging tare</strong>. Add jar, bottle and
+         carton weight before enabling live shipping rates, or every order will be undercharged.
+         Millilitres were converted at one to one, which is near exact for extracts and slightly light
+         for the denser pastes.</p>
+      <p>Worth verifying: extracts start at <strong>250 ml</strong> but pastes start at
+         <strong>230 ml</strong>. That may be a genuine packaging difference or a data entry error
+         carried inside the WooCommerce attribute.</p>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Repair three: collection tags</h3>
+    <p class="prose">Five tags were applied so that building automated collections populates every
+       <code>/collections/</code> destination in the redirect map:</p>
+    <div class="tw">
+      <table>
+        <caption>&#9670; Tag to collection mapping</caption>
+        <thead><tr><th class="m">Tag</th><th class="num">Products</th><th class="m">Fills redirect target</th></tr></thead>
+        <tbody>
+          <tr><td class="m">vanilla-pods</td><td class="num">8</td><td class="m">/collections/vanilla-pods</td></tr>
+          <tr><td class="m">vanilla-extract</td><td class="num">4</td><td class="m">/collections/vanilla-extract</td></tr>
+          <tr><td class="m">vanilla-paste</td><td class="num">4</td><td class="m">/collections/vanilla-paste</td></tr>
+          <tr><td class="m">vanilla-powder</td><td class="num">3</td><td class="m">/collections/vanilla-powder</td></tr>
+          <tr><td class="m">vanilla-caviar-seeds</td><td class="num">2</td><td class="m">/collections/vanilla-caviar-seeds</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b class="lab">&#9670; Correcting an earlier finding</b>
+      <p>An earlier draft of this audit reported that four vanilla paste products had no category
+         assigned. That was wrong. Fetching <code>/product-category/vanilla-paste/</code> directly
+         confirms all four are correctly categorised, and the Store API simply omitted the field. The
+         tags are set in the import file and no action is needed on your side.</p>
+    </div>
+
+    <h3><span class="mark">&#9670;</span>Carried over from WooCommerce</h3>
+    <p class="prose">Product descriptions of roughly 2,000 to 4,400 characters each with WordPress
+       shortcodes stripped, Yoast SEO titles and meta descriptions, and one image per product. Three
+       products have no meta description because none existed in WooCommerce either:
+       <code>madagascan-vanilla-beans-extract-grade-b</code>,
+       <code>madagascan-vanilla-bean-paste-alcoholic</code> and
+       <code>vanilla-beans-extract-grade-b</code>.</p>
+
+    <div class="note stop">
+      <b class="lab">&#9670; Three things to settle before importing</b>
+      <p><strong>Inventory quantities are placeholders.</strong> Every variant is set to
+         <code>100</code>. WooCommerce reports all 116 variants in stock but exposes no actual counts
+         without backend access. Set real figures after import, or switch inventory tracking off.</p>
+      <p><strong>One image per product.</strong> 21 images for the whole catalogue is what exists
+         today. It imports cleanly, but it is the largest remaining constraint on both conversion and
+         Google Shopping performance.</p>
+      <p><strong>Import in order.</strong> Products, then collections, then reviews. The review import
+         matches on product handle, so running it first drops all 229 rows without an error message.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="colophon">
+  <div class="shell">
+    <div><span class="lozenge">&#9670;</span> Neugini Naturals, WooCommerce to Shopify migration audit</div>
+    <div>30 July 2026</div>
+    <div>8 deliverable files <span class="lozenge">&#9670;</span> 80 redirects <span class="lozenge">&#9670;</span> 229 reviews <span class="lozenge">&#9670;</span> 116 variants</div>
+  </div>
+</div>
+
+</body>
+</html>
